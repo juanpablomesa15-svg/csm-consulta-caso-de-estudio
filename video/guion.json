@@ -1,0 +1,60 @@
+{
+ "voz": "en-US-AndrewMultilingualNeural",
+ "rate": "+7%",
+ "salida": "csm-consulta-por-dentro.mp4",
+ "escenas": [
+  {
+   "id": "titulo",
+   "frases": [
+    "Hola, soy Juan Pablo Mesa.",
+    "Te presento CSM Consulta: un asistente para que cualquier persona del equipo de Customer Success pregunte por un cliente en lenguaje natural, y reciba una respuesta exacta, con la fuente de cada dato."
+   ]
+  },
+  {
+   "id": "problema",
+   "frases": [
+    "Al principio, solo yo podía preguntarle a la IA por un cliente y recibir una respuesta en la que se pudiera confiar.",
+    "Y la precisión no venía del modelo: venía de tener la evidencia completa, un método que obliga a verificar, y reglas escritas a partir de errores reales.",
+    "Como todo eso estaba escrito, se podía empaquetar para el equipo."
+   ]
+  },
+  {
+   "id": "piezas",
+   "frases": [
+    "Es un repositorio con tres piezas.",
+    "Un método paso a paso para Claude Code: primero la identidad del cliente, después los números, después la evidencia, y al final cruzar todo.",
+    "Doscientas sesenta reglas en diez temas, cada una con el caso real que la originó.",
+    "Y una herramienta que lee la base con el login de cada persona, y en dos segundos arma la ficha completa de una cuenta."
+   ]
+  },
+  {
+   "id": "demo",
+   "frases": [
+    "Así se ve una consulta, con un cliente ficticio.",
+    "La respuesta trae la fecha y la fuente de cada dato, y dice qué no alcanzó a revisar, en vez de afirmar que algo no existe.",
+    "Si hace falta, el análisis profundo suma la historia completa de tickets y documentos."
+   ]
+  },
+  {
+   "id": "aprende",
+   "frases": [
+    "Cuando el asistente se equivoca, el error se vuelve una regla con su caso.",
+    "Y la regla les llega sola a todos: el repositorio se actualiza en cada pregunta, y quien no usa GitHub lo instala con un solo comando."
+   ]
+  },
+  {
+   "id": "medicion",
+   "frases": [
+    "Lo medí sin pedirle nada al equipo: cada comando y cada corrección quedan registrados, sin guardar el texto de las preguntas.",
+    "En su primera semana respondió trescientas sesenta preguntas, con una mediana de medio minuto por respuesta."
+   ]
+  },
+  {
+   "id": "cierre",
+   "frases": [
+    "Hoy lo usa todo el equipo de Customer Success.",
+    "Lo construí con Claude Code como copiloto. Gracias."
+   ]
+  }
+ ]
+}

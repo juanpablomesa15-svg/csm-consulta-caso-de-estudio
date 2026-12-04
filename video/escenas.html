@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CSM Consulta · escenas del video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#080C1F; --bg2:#0E1534; --surface:#172840; --surfaceHi:#1B2F4D; --border:rgba(255,255,255,.09);
+    --text:#EEF0FF; --muted:#8892B8; --dim:#4A5580; --violet:#7C4DFF; --cyan:#7DD3FC; --di:#00C9A7; --bgc:#6C3FC5; --ce:#0891B2;
+    --critico:#EF4444; --riesgo:#F97316; --obs:#F59E0B; --sano:#22C55E; --trufan:#00C9A7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,sans-serif}
+  #lienzo{position:absolute;inset:0;overflow:hidden;
+    background:radial-gradient(1200px 700px at 15% 10%,rgba(124,77,255,.22),transparent 60%),
+               radial-gradient(1000px 700px at 90% 90%,rgba(8,145,178,.20),transparent 60%),
+               linear-gradient(160deg,#0B1230,#080C1F 60%);}
+  .escena{position:absolute;inset:0;opacity:0;transform-origin:50% 45%}
+  .marca{position:absolute;top:44px;left:64px;font-size:20px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+  .marca b{color:var(--text)}
+  h2.titulo{position:absolute;top:110px;left:64px;font-size:54px;font-weight:800;letter-spacing:-.02em}
+  h2.titulo span{color:var(--violet)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  .chip{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;font-size:22px;font-weight:600;
+    background:rgba(124,77,255,.14);border:1px solid rgba(124,77,255,.45);color:#D9CCFF}
+  .muted{color:var(--muted)}
+  /* subtitulos */
+  #sub{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);max-width:1500px;text-align:center;
+    font-size:31px;line-height:1.35;font-weight:500;padding:14px 30px;border-radius:16px;background:rgba(5,8,22,.72);
+    border:1px solid rgba(255,255,255,.08);opacity:0}
+  /* titulo */
+  #e-titulo .eyebrow{position:absolute;top:290px;left:160px;font-size:26px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+  #e-titulo h1{position:absolute;top:340px;left:150px;font-size:180px;font-weight:800;letter-spacing:-.04em;line-height:1}
+  #e-titulo h1 span{background:linear-gradient(90deg,#B9A3FF,#7DD3FC);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #e-titulo .bajada{position:absolute;top:560px;left:160px;width:1200px;font-size:40px;line-height:1.3;color:#C9CEEA}
+  #e-titulo .autor{position:absolute;top:220px;left:160px;font-size:28px;font-weight:600;color:var(--muted)}
+  #e-titulo .stack{position:absolute;top:720px;left:160px;display:flex;flex-wrap:wrap;gap:14px;width:1500px}
+  /* problema */
+  #e-problema .centro{position:absolute;left:810px;top:420px;width:300px;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border-radius:20px;border:2px dashed rgba(239,68,68,.6);background:rgba(239,68,68,.08)}
+  #e-problema .centro b{font-size:34px} #e-problema .centro span{font-size:64px;color:var(--critico);font-weight:800;line-height:1}
+  .fuente{position:absolute;width:390px;padding:24px 28px}
+  .fuente .t{font-size:30px;font-weight:700} .fuente .s{font-size:23px;color:var(--muted);margin-top:6px}
+  .fuente .tag{position:absolute;top:-14px;right:18px;font-size:16px;font-weight:700;padding:4px 12px;border-radius:999px;background:#0E1534;border:1px solid var(--border);color:var(--cyan)}
+  #e-problema .alerta{position:absolute;left:470px;top:820px;width:980px;text-align:center;font-size:34px;font-weight:700;color:#FCA5A5}
+  /* arquitectura */
+  .col{position:absolute;top:250px;width:390px;height:560px;padding:26px}
+  .col .h{font-size:17px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:16px}
+  .col .n{font-size:32px;font-weight:800;margin-bottom:18px;line-height:1.15}
+  .fila{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--border);
+    font-size:22px;margin-bottom:10px}
+  .fila i{width:12px;height:12px;border-radius:50%;flex:none}
+  .ancla{position:absolute;left:520px;top:830px;width:880px;padding:18px 26px;font-size:24px;display:flex;gap:18px;align-items:center}
+  .ancla .ok{color:var(--sano);font-weight:700} .ancla .no{color:var(--critico);font-weight:700;text-decoration:line-through}
+  svg.flechas{position:absolute;inset:0;pointer-events:none}
+  /* health score */
+  #e-healthscore .gauge{position:absolute;left:110px;top:250px;width:520px;height:560px;padding:34px;display:flex;flex-direction:column;align-items:center}
+  .gauge .cuenta{font-size:26px;font-weight:700;align-self:flex-start} .gauge .ej{font-size:18px;color:var(--muted);align-self:flex-start;margin-bottom:10px}
+  .gauge .num{position:absolute;top:255px;left:0;right:0;text-align:center;font-size:110px;font-weight:800;letter-spacing:-.03em}
+  .gauge .estg{position:absolute;top:478px;left:0;right:0;text-align:center;font-size:30px;font-weight:700;color:var(--riesgo)}
+  .comp{position:absolute;left:690px;top:250px;width:640px;padding:30px 34px}
+  .comp .h{font-size:17px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:18px}
+  .barra{margin-bottom:22px} .barra .l{display:flex;justify-content:space-between;font-size:24px;margin-bottom:8px}
+  .barra .l span{color:var(--muted);font-size:20px}
+  .barra .p{height:14px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden} .barra .p b{display:block;height:100%;border-radius:999px;width:0}
+  .pen{display:inline-flex;margin-top:8px;padding:9px 16px;border-radius:12px;font-size:21px;font-weight:600;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.45);color:#FCA5A5}
+  .regla{position:absolute;left:1390px;width:420px;padding:24px 26px;font-size:25px;line-height:1.3}
+  .regla b{display:block;font-size:17px;letter-spacing:.12em;text-transform:uppercase;color:var(--violet);margin-bottom:8px}
+  .bt{position:absolute;left:690px;top:750px;width:1120px;height:150px;padding:20px 30px;display:flex;align-items:center;gap:30px}
+  .bt .txt{font-size:25px;width:420px;line-height:1.3}
+  /* ia */
+  .paso{position:absolute;top:330px;width:330px;height:330px;padding:26px}
+  .paso .h{font-size:16px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:14px}
+  .paso .c{font-size:25px;line-height:1.35}
+  .paso .cita{font-size:25px;line-height:1.35;font-style:italic;color:#E3E6FF;border-left:4px solid var(--violet);padding-left:14px}
+  .ok{color:var(--sano)}
+  .flecha-ia{position:absolute;top:470px;font-size:56px;color:var(--dim)}
+  /* demo */
+  .app{position:absolute;left:110px;top:150px;width:1700px;height:780px;border-radius:22px;overflow:hidden;background:#0B1230;border:1px solid var(--border)}
+  .app .barra-app{height:64px;display:flex;align-items:center;gap:22px;padding:0 28px;background:rgba(8,12,31,.85);border-bottom:1px solid var(--border);font-size:20px}
+  .app .barra-app b{font-size:22px} .app .pill{padding:6px 14px;border-radius:999px;font-size:17px;font-weight:600;border:1px solid var(--border);color:var(--muted)}
+  .app .pill.on{color:#D9CCFF;border-color:rgba(124,77,255,.5);background:rgba(124,77,255,.15)}
+  .kpis{display:flex;gap:16px;padding:22px 28px 6px}
+  .kpi{flex:1;padding:16px 20px} .kpi .v{font-size:38px;font-weight:800} .kpi .l{font-size:17px;color:var(--muted)}
+  table.cartera{width:calc(100% - 56px);margin:14px 28px;border-collapse:separate;border-spacing:0 8px;font-size:21px}
+  table.cartera th{text-align:left;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:0 16px}
+  table.cartera td{padding:14px 16px;background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  table.cartera td:first-child{border-left:1px solid var(--border);border-radius:12px 0 0 12px;font-weight:700}
+  table.cartera td:last-child{border-right:1px solid var(--border);border-radius:0 12px 12px 0;color:var(--muted)}
+  .est{display:inline-flex;align-items:center;gap:8px;font-weight:700} .est i{width:12px;height:12px;border-radius:50%}
+  .tarjeta{position:absolute;left:330px;top:120px;width:1260px;height:720px;padding:34px 40px;background:#122039;border:1px solid rgba(255,255,255,.14);
+    border-radius:22px;box-shadow:0 40px 90px rgba(0,0,0,.6)}
+  .tarjeta .cab{display:flex;align-items:center;gap:26px;margin-bottom:22px}
+  .tarjeta .sc{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:800;border:8px solid var(--critico)}
+  .tarjeta .nom{font-size:38px;font-weight:800} .tarjeta .sub{font-size:20px;color:var(--muted)}
+  .tarjeta .cols{display:flex;gap:30px}
+  .tarjeta .por{flex:1.1} .tarjeta .ctx{flex:1}
+  .tarjeta .h{font-size:16px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin:6px 0 12px}
+  .item{padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--border);font-size:21px;margin-bottom:10px;line-height:1.3}
+  .item b{color:var(--text)} .item span{color:var(--muted)}
+  .boton{display:inline-flex;margin-top:10px;padding:12px 22px;border-radius:999px;font-size:20px;font-weight:700;background:rgba(124,77,255,.2);border:1px solid rgba(124,77,255,.6);color:#E2D8FF}
+  .ejemplo{position:absolute;top:44px;right:64px;padding:8px 18px;border-radius:999px;font-size:19px;font-weight:700;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.55);color:#FCD34D}
+  /* cierre */
+  .met{position:absolute;top:300px;width:500px;height:300px;padding:34px;display:flex;flex-direction:column;justify-content:center}
+  .met .v{font-size:60px;white-space:nowrap;font-weight:800;letter-spacing:-.03em;background:linear-gradient(90deg,#B9A3FF,#7DD3FC);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .met .l{font-size:27px;color:#C9CEEA;margin-top:10px;line-height:1.3}
+  #e-cierre .firma{position:absolute;left:160px;top:700px;font-size:34px;font-weight:700}
+  #e-cierre .firma span{display:block;font-size:24px;font-weight:500;color:var(--muted);margin-top:8px}
+
+  /* capturas reales con camara */
+  .marco{position:absolute;left:110px;top:118px;width:1700px;height:956px;border-radius:22px;overflow:hidden;background:#0B1230;
+    border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.55)}
+  .marco .vista{position:absolute;inset:0;opacity:0}
+  .marco .vista img{position:absolute;left:0;top:0;width:1700px;height:956.25px;transform-origin:0 0}
+  .rotulo{position:absolute;top:44px;left:110px;display:flex;gap:12px;align-items:center}
+  .rotulo .r{position:absolute;white-space:nowrap;padding:9px 18px;border-radius:999px;font-size:22px;font-weight:700;
+    background:rgba(124,77,255,.18);border:1px solid rgba(124,77,255,.55);color:#E2D8FF;opacity:0}
+
+  /* --- CSM Consulta --- */
+  .avatar{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;
+    background:rgba(124,77,255,.22);border:2px solid rgba(124,77,255,.6);color:#E2D8FF;flex:none}
+  #e-problema .uno{position:absolute;left:110px;top:300px;width:540px;height:400px;padding:40px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+  #e-problema .uno .avatar{width:96px;height:96px;font-size:32px}
+  #e-problema .uno .t{font-size:40px;font-weight:800} #e-problema .uno .s{font-size:27px;color:var(--muted);line-height:1.35}
+  .pilar{position:absolute;width:620px;padding:22px 26px;display:flex;gap:20px;align-items:center}
+  .pilar b{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none;
+    background:rgba(125,211,252,.12);border:1px solid rgba(125,211,252,.45);color:var(--cyan)}
+  .pilar .t{font-size:29px;font-weight:700} .pilar .s{font-size:21px;color:var(--muted);margin-top:4px}
+  .equipo{position:absolute;left:1450px;top:330px;width:400px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+  .equipo .flecha-eq{width:100%;font-size:56px;color:var(--cyan);line-height:1}
+  .equipo .eq-t{width:100%;font-size:28px;font-weight:700;line-height:1.3;margin-top:10px;color:#C9CEEA}
+  .equipo .a2,.equipo .a3,.equipo .a4{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.55);color:#BBF7D0}
+  .col3{position:absolute;top:250px;width:540px;height:520px;padding:30px}
+  .col3 .h{font-size:17px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:14px}
+  .col3 .n{font-size:32px;font-weight:800;margin-bottom:22px;line-height:1.2}
+  .grande{background:linear-gradient(90deg,#B9A3FF,#7DD3FC);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .paso-m{display:flex;align-items:center;gap:14px;font-size:24px;margin-bottom:14px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--border)}
+  .paso-m i{font-style:normal;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;
+    background:rgba(124,77,255,.2);border:1px solid rgba(124,77,255,.55);color:#E2D8FF;flex:none}
+  .temas{display:flex;flex-wrap:wrap;gap:10px}
+  .temas span{padding:8px 14px;border-radius:999px;font-size:19px;font-weight:600;background:rgba(255,255,255,.05);border:1px solid var(--border);color:#C9CEEA}
+  .caso{margin-top:24px;font-size:22px;line-height:1.35;color:var(--muted);border-left:4px solid var(--violet);padding-left:14px}
+  .login{margin-top:16px;font-size:20px;color:var(--muted)}
+  /* terminal recreada */
+  .term{position:absolute;left:90px;top:120px;width:1190px;height:790px;border-radius:18px;overflow:hidden;background:#070B1C;
+    border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 90px rgba(0,0,0,.55)}
+  .term-bar{height:50px;display:flex;align-items:center;gap:10px;padding:0 20px;background:#0E1534;border-bottom:1px solid var(--border)}
+  .term-bar i{width:13px;height:13px;border-radius:50%} .term-bar span{margin-left:14px;font-size:17px;color:var(--muted);font-weight:600}
+  .term-body{padding:22px 30px}
+  .ln{font-size:22px;line-height:1.42;margin-bottom:9px}
+  .ln.prompt{font-size:25px;font-weight:600;color:#fff;margin-bottom:18px;padding:12px 16px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--border)}
+  .ln .pr{color:var(--violet);font-weight:800}
+  .ln.tool,.ln.res,.cmd{font-family:Consolas,"Cascadia Mono",monospace}
+  .ln.tool{color:#C9CEEA;margin-bottom:2px} .ln.tool .pt{color:var(--sano)} .ln.tool b{color:var(--cyan)}
+  .ln.res{color:var(--dim);font-size:20px;margin-bottom:12px}
+  .ln.h1t{font-size:28px;font-weight:800;margin:16px 0 10px} .crit{color:var(--critico)}
+  .ln.it{color:#DDE1F7}
+  .src{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;font-size:16px;font-weight:600;vertical-align:2px;
+    background:rgba(125,211,252,.10);border:1px solid rgba(125,211,252,.35);color:#9EDCFB}
+  .ln.prop{margin-top:14px;padding:10px 14px;border-radius:10px;background:rgba(124,77,255,.12);border-left:4px solid var(--violet)}
+  .ln.norev{padding:10px 14px;border-radius:10px;background:rgba(245,158,11,.10);border-left:4px solid var(--obs)}
+  .prof{position:absolute;left:1330px;top:560px;width:500px;padding:26px 28px}
+  .prof .h{font-size:17px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--obs);margin-bottom:12px}
+  .prof .c{font-size:25px;line-height:1.35}
+  .cmd{margin-top:18px;padding:12px 14px;border-radius:10px;background:#070B1C;border:1px solid var(--border);font-size:19px;color:#C9CEEA}
+  .reg{position:absolute;left:90px;top:270px;width:700px;padding:30px}
+  .reg .h{font-size:17px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:16px}
+  .reg .fila{font-size:24px;padding:16px 18px}
+  .met2{position:absolute;top:290px;width:440px;height:330px;padding:34px;display:flex;flex-direction:column;justify-content:center}
+  .met2 .v{font-size:96px;font-weight:800;letter-spacing:-.03em;background:linear-gradient(90deg,#B9A3FF,#7DD3FC);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+  .met2 .l{font-size:28px;color:#C9CEEA;margin-top:8px;line-height:1.3}
+</style>
+</head>
+<body>
+<div id="lienzo">
+
+  <!-- 1. TITULO -->
+  <section class="escena" id="e-titulo">
+    <div class="autor" data-s="0">Juan Pablo Mesa · Customer Success</div>
+    <div class="eyebrow" data-s="0" data-d="0.3">Caso de estudio</div>
+    <h1 data-s="0" data-d="0.5"><span>CSM Consulta</span></h1>
+    <div class="bajada" data-s="1">Cualquier persona del equipo pregunta por un cliente en lenguaje natural y recibe una respuesta exacta, con la fuente de cada dato.</div>
+    <div class="stack" data-s="1" data-d="4">
+      <span class="chip">Claude Code</span><span class="chip">Python</span><span class="chip">Postgres (Supabase)</span>
+      <span class="chip">Login con Google</span><span class="chip">Reglas versionadas en Git</span>
+    </div>
+  </section>
+
+  <!-- 2. PROBLEMA -->
+  <section class="escena" id="e-problema">
+    <div class="marca"><b>CSM Consulta</b> · caso de estudio</div>
+    <h2 class="titulo" data-s="0">La precisión <span>no venía del modelo</span></h2>
+    <div class="card uno" data-s="0" data-d="0.6"><div class="avatar">JP</div><div class="t">Una sola persona</div><div class="s">podía preguntarle a la IA por un cliente y confiar en la respuesta</div></div>
+    <div class="card pilar" style="left:770px;top:270px" data-s="1" data-d="1.0"><b>1</b><div><div class="t">Evidencia completa</div><div class="s">correos, tickets, reuniones, contratos y finanzas de cada cuenta</div></div></div>
+    <div class="card pilar" style="left:770px;top:450px" data-s="1" data-d="2.0"><b>2</b><div><div class="t">Un método que obliga a verificar</div><div class="s">ningún dato sin su fuente y su fecha</div></div></div>
+    <div class="card pilar" style="left:770px;top:630px" data-s="1" data-d="3.0"><b>3</b><div><div class="t">Reglas escritas desde errores reales</div><div class="s">cada error se convierte en una regla con su caso</div></div></div>
+    <div class="equipo" data-s="2"><span class="flecha-eq">→</span>
+      <div class="avatar a1">JP</div><div class="avatar a2">CS</div><div class="avatar a3">CS</div><div class="avatar a4">CS</div>
+      <div class="eq-t">Todo estaba escrito: se podía empaquetar para el equipo</div></div>
+  </section>
+
+  <!-- 3. PIEZAS -->
+  <section class="escena" id="e-piezas">
+    <div class="marca"><b>CSM Consulta</b> · caso de estudio</div>
+    <h2 class="titulo" data-s="0">Un repositorio, <span>tres piezas</span></h2>
+    <div class="card col3" style="left:90px" data-s="1">
+      <div class="h">1 · Método</div><div class="n">Paso a paso para Claude Code</div>
+      <div class="paso-m"><i>1</i>Identidad del cliente</div>
+      <div class="paso-m"><i>2</i>Expediente y contexto</div>
+      <div class="paso-m"><i>3</i>Números: consumo, MRR, pago</div>
+      <div class="paso-m"><i>4</i>Evidencia con cita</div>
+      <div class="paso-m"><i>5</i>Cruzar y responder</div>
+    </div>
+    <div class="card col3" style="left:690px" data-s="2">
+      <div class="h">2 · Reglas</div><div class="n"><span class="grande">262</span> reglas · 10 temas</div>
+      <div class="temas">
+        <span>Consumo</span><span>Contratos</span><span>Evidencia y fuentes</span><span>Finanzas</span><span>Retención</span>
+        <span>Health Score</span><span>Identidad</span><span>Método</span><span>Producto</span><span>Soporte y fraude</span>
+      </div>
+      <div class="caso">Cada regla dice cuándo aplica, qué hacer y el caso real que la originó.</div>
+    </div>
+    <div class="card col3" style="left:1290px" data-s="3">
+      <div class="h">3 · Herramienta</div><div class="n">La ficha de una cuenta en <span class="grande">2 s</span></div>
+      <div class="fila"><i style="background:var(--di)"></i>Consumo de 13 meses</div>
+      <div class="fila"><i style="background:var(--obs)"></i>MRR, facturas y pago</div>
+      <div class="fila"><i style="background:var(--sano)"></i>Health Score y contrato</div>
+      <div class="fila"><i style="background:var(--violet)"></i>Lo que dijo el cliente, con cita</div>
+      <div class="login">Solo lectura · login con Google de cada persona</div>
+    </div>
+  </section>
+
+  <!-- 4. DEMO: recreacion de una consulta -->
+  <section class="escena" id="e-demo">
+    <div class="ejemplo" data-s="0">Recreación · cliente ficticio</div>
+    <div class="term" data-s="0">
+      <div class="term-bar"><i style="background:#EF4444"></i><i style="background:#F59E0B"></i><i style="background:#22C55E"></i><span>Claude Code · csm-consulta</span></div>
+      <div class="term-body">
+        <div class="ln prompt" data-s="0" data-d="0.4"><span class="pr">&gt;</span> <span class="tipeo" data-s="0" data-d="0.6" data-dur="2.2" data-txt="¿Cómo va Nova Crédito Digital y qué le propongo en la llamada del jueves?"></span></div>
+        <div class="ln tool" data-s="0" data-d="2.9"><span class="pt">●</span> consulta.py <b>ficha</b> "Nova Crédito Digital"</div>
+        <div class="ln res" data-s="0" data-d="3.2">⎿&nbsp; ficha lista en 2,1 s · 3 identificadores · 60 piezas de evidencia</div>
+        <div class="ln tool" data-s="0" data-d="3.5"><span class="pt">●</span> consulta.py <b>buscar</b> "Nova Crédito Digital" "proveedor, renovación"</div>
+        <div class="ln res" data-s="0" data-d="3.8">⎿&nbsp; 4 fragmentos · el más reciente: correo del 14-oct-2026</div>
+        <div class="ln h1t" data-s="1" data-d="1.0">Nova Crédito Digital · <span class="crit">Crítico 28/100</span></div>
+        <div class="ln it" data-s="1" data-d="1.6">• <b>Consumo:</b> cayó 71% contra su pico de mayo (18.360 → 5.400 validaciones al mes). <span class="src">consumo facturable · sep-2026</span></div>
+        <div class="ln it" data-s="1" data-d="2.4">• <b>Pago:</b> paga solo el mínimo desde julio y tiene una factura vencida hace 45 días (USD 1.240). <span class="src">Finanzas · corte 27-oct</span></div>
+        <div class="ln it" data-s="1" data-d="3.2">• <b>Lo que dijo el cliente:</b> «Estamos evaluando otro proveedor para el próximo trimestre.» <span class="src">correo · 14-oct-2026</span></div>
+        <div class="ln it" data-s="1" data-d="4.0">• <b>Contrato:</b> se renueva solo cada año; el plazo para avisar la no renovación cierra el 26-dic-2026. <span class="src">contrato firmado · cláusula 8</span></div>
+        <div class="ln it prop" data-s="1" data-d="4.9"><b>Para el jueves:</b> abre con la caída y pregunta qué cambió en su operación desde mayo; lleva una propuesta para ajustar el mínimo antes del 26-dic.</div>
+        <div class="ln it norev" data-s="1" data-d="5.9"><b>No revisé:</b> tickets anteriores a 2025. Si quieres, hago el análisis profundo.</div>
+      </div>
+    </div>
+    <div class="card prof" data-s="2"><div class="h">Análisis profundo · solo si se pide</div>
+      <div class="c">Suma la historia completa de tickets y documentos de la compañía, en paralelo con la ficha.</div></div>
+  </section>
+
+  <!-- 5. APRENDE -->
+  <section class="escena" id="e-aprende">
+    <div class="marca"><b>CSM Consulta</b> · caso de estudio</div>
+    <h2 class="titulo" data-s="0">Cada error <span>se vuelve una regla</span></h2>
+    <div class="card paso" style="left:90px" data-s="0" data-d="0.3"><div class="h">Corrección en el chat</div>
+      <div class="cita">“Ese contacto ya no trabaja en la cuenta.”</div><div class="c muted" style="margin-top:14px;font-size:19px">Ejemplo ficticio</div></div>
+    <div class="flecha-ia" style="left:438px" data-s="0" data-d="1.6">→</div>
+    <div class="card paso" style="left:500px" data-s="0" data-d="1.9"><div class="h">Regla nueva</div>
+      <div class="c">Cuándo aplica, qué hacer y <b>el caso</b> que la originó</div></div>
+    <div class="flecha-ia" style="left:848px" data-s="1">→</div>
+    <div class="card paso" style="left:910px" data-s="1" data-d="0.3"><div class="h">Se actualiza solo</div>
+      <div class="c">El repositorio se sincroniza <b>en cada pregunta</b></div></div>
+    <div class="flecha-ia" style="left:1258px" data-s="1" data-d="1.6">→</div>
+    <div class="card paso" style="left:1320px;width:500px" data-s="1" data-d="1.9"><div class="h">Todo el equipo</div>
+      <div class="c"><span class="ok">✓</span> La siguiente respuesta ya la aplica</div>
+      <div class="cmd">irm https://…/instalar.ps1 | iex</div>
+      <div class="c muted" style="margin-top:10px;font-size:19px">instalación de un comando, sin GitHub</div></div>
+  </section>
+
+  <!-- 6. MEDICION -->
+  <section class="escena" id="e-medicion">
+    <div class="marca"><b>CSM Consulta</b> · caso de estudio</div>
+    <h2 class="titulo" data-s="0">Medido <span>sin pedirle nada al equipo</span></h2>
+    <div class="card reg" data-s="0" data-d="0.4">
+      <div class="h">Qué se registra</div>
+      <div class="fila"><i style="background:var(--sano)"></i>Cada comando: duración, avisos y errores</div>
+      <div class="fila"><i style="background:var(--sano)"></i>Cada corrección del CSM, en una línea</div>
+      <div class="fila"><i style="background:var(--critico)"></i>Nunca el texto de las preguntas</div>
+      <div class="fila"><i style="background:var(--cyan)"></i>Resumen cada lunes por Telegram</div>
+    </div>
+    <div class="card met2" style="left:860px" data-s="1" data-d="0.2"><div class="v">360</div><div class="l">preguntas en la primera semana</div></div>
+    <div class="card met2" style="left:1360px" data-s="1" data-d="2.4"><div class="v">0,5 min</div><div class="l">mediana por respuesta</div></div>
+  </section>
+
+  <!-- 7. CIERRE -->
+  <section class="escena" id="e-cierre">
+    <div class="marca"><b>CSM Consulta</b> · caso de estudio</div>
+    <h2 class="titulo" data-s="0">Resultado</h2>
+    <div class="card met" style="left:150px" data-s="0" data-d="0.2"><div class="v">1 → equipo</div><div class="l">de una persona a todo Customer Success</div></div>
+    <div class="card met" style="left:710px" data-s="0" data-d="1.0"><div class="v">2 s</div><div class="l">para la ficha completa de una cuenta</div></div>
+    <div class="card met" style="left:1270px" data-s="0" data-d="1.8"><div class="v">262 reglas</div><div class="l">cada una nacida de un error real</div></div>
+    <div class="firma" data-s="1">Construido con Claude Code como copiloto<span>Juan Pablo Mesa · Customer Success</span></div>
+  </section>
+
+  <div id="sub"></div>
+</div>
+
+<script>
+  let L = null;
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const suave = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+  // histograma estilizado (ilustrativo, sin cifras reales)
+  (function () {
+    const g = document.getElementById("histo"); if (!g) return; let h = "";
+    const a = [6, 14, 26, 38, 46, 40, 28, 16, 8, 4], b = [2, 4, 8, 14, 24, 36, 46, 44, 32, 18];
+    for (let i = 0; i < 10; i++) {
+      h += `<rect class="hb" data-i="${i}" x="${i * 58 + 6}" y="${100 - a[i] * 2}" width="24" height="${a[i] * 2}" rx="4" fill="#EF4444" opacity=".85"/>`;
+      h += `<rect class="hb" data-i="${i}" x="${i * 58 + 32}" y="${100 - b[i] * 2}" width="24" height="${b[i] * 2}" rx="4" fill="#22C55E" opacity=".85"/>`;
+    }
+    g.innerHTML = h;
+  })();
+  window.cargar = (lt) => { L = lt; };
+  window.render = (t) => {
+    const sub = document.getElementById("sub");
+    let subTxt = "", subOp = 0;
+    L.escenas.forEach((e, ei) => {
+      const el = document.getElementById("e-" + e.id);
+      const fin = e.fin, ini = e.ini;
+      const fIn = ei === 0 ? 1 : suave((t - ini) / 0.5), fOut = ei === L.escenas.length - 1 ? 1 : suave((fin - t) / 0.5);
+      const vis = t >= ini - 0.01 && t <= fin + 0.01;
+      el.style.opacity = vis ? Math.min(fIn, fOut) : 0;
+      el.style.display = vis ? "block" : "none";
+      if (!vis) return;
+      const p = (t - ini) / (fin - ini);
+      el.style.transform = (e.id === "demo" || e.id === "healthscore") ? "" : `scale(${1 + 0.025 * p})`;
+      el.querySelectorAll("[data-s]").forEach((n) => {
+        const fr = e.frases[+n.dataset.s]; const at = fr.ini + (+n.dataset.d || 0);
+        const k = suave((t - at) / 0.55);
+        if (n.tagName === "path") { n.style.opacity = k; n.style.strokeDasharray = "14 10"; n.style.strokeDashoffset = -(t * 70) % 240; return; }
+        n.style.opacity = k;
+        if (!n.classList.contains("vista") && !n.classList.contains("marco") && !n.classList.contains("r")) n.style.transform = (n.style.transform || "").replace(/translateY\([^)]*\)/, "") + ` translateY(${(1 - k) * 18}px)`;
+      });
+      el.querySelectorAll(".tipeo").forEach((n) => { const fr = e.frases[+n.dataset.s]; const at = fr.ini + (+n.dataset.d || 0);
+        const u = clamp((t - at) / (+n.dataset.dur || 2)); const txt = n.dataset.txt; const k = Math.round(txt.length * u);
+        n.textContent = txt.slice(0, k) + (u > 0 && u < 1 ? "\u258D" : ""); });
+      e.frases.forEach((f) => { if (t >= f.ini - 0.05 && t <= f.fin + 0.35) { subTxt = f.texto; subOp = suave((t - f.ini + 0.05) / 0.2) * suave((f.fin + 0.35 - t) / 0.2); } });
+      el.querySelectorAll(".rotulo .r").forEach((r, i, all) => {
+        const fr = e.frases[+r.dataset.s]; const at = fr.ini + (+r.dataset.d || 0);
+        const sig = all[i + 1]; const fin = sig ? e.frases[+sig.dataset.s].ini + (+sig.dataset.d || 0) : e.fin;
+        r.style.opacity = suave((t - at) / 0.4) * suave((fin - t) / 0.3); r.style.transform = "";
+      });
+      el.querySelectorAll(".vista").forEach((v) => {
+        const keys = JSON.parse(v.dataset.cam).map(([s, d, r]) => ({ at: e.frases[s].ini + d, r }));
+        let r = keys[0].r;
+        for (let k = 1; k < keys.length; k++) {
+          if (t >= keys[k].at) { r = keys[k].r; continue; }
+          if (t > keys[k - 1].at) { const u = suave((t - keys[k - 1].at) / Math.min(1.3, keys[k].at - keys[k - 1].at)); r = keys[k - 1].r.map((x, j) => x + (keys[k].r[j] - x) * u); }
+          break;
+        }
+        const FW = 1700, FH = 956.25;
+        const sc = Math.min(2.3, Math.min(1 / (r[2] - r[0]), 1 / (r[3] - r[1])));
+        let tx = FW * (0.5 - ((r[0] + r[2]) / 2) * sc), ty = FH * (0.5 - ((r[1] + r[3]) / 2) * sc);
+        tx = Math.min(0, Math.max(FW - FW * sc, tx)); ty = Math.min(0, Math.max(FH - FH * sc, ty));
+        v.querySelector("img").style.transform = `translate(${tx}px, ${ty}px) scale(${sc})`;
+      });
+    });
+    sub.textContent = subTxt; sub.style.opacity = subOp;
+  };
+</script>
+</body>
+</html>

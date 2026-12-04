@@ -1,0 +1,162 @@
+{
+ "total": 103.78,
+ "escenas": [
+  {
+   "id": "titulo",
+   "ini": 0.0,
+   "fin": 14.69,
+   "frases": [
+    {
+     "texto": "Hola, soy Juan Pablo Mesa.",
+     "archivo": "voz/00_00.mp3",
+     "ini": 0.45,
+     "fin": 2.66
+    },
+    {
+     "texto": "Te presento CSM Consulta: un asistente para que cualquier persona del equipo de Customer Success pregunte por un cliente en lenguaje natural, y reciba una respuesta exacta, con la fuente de cada dato.",
+     "archivo": "voz/00_01.mp3",
+     "ini": 2.91,
+     "fin": 14.09
+    }
+   ]
+  },
+  {
+   "id": "problema",
+   "ini": 14.69,
+   "fin": 30.17,
+   "frases": [
+    {
+     "texto": "Al principio, solo yo podía preguntarle a la IA por un cliente y recibir una respuesta en la que se pudiera confiar.",
+     "archivo": "voz/01_00.mp3",
+     "ini": 14.69,
+     "fin": 21.1
+    },
+    {
+     "texto": "Y la precisión no venía del modelo: venía de tener la evidencia completa, un método que obliga a verificar, y reglas escritas a partir de errores reales.",
+     "archivo": "voz/01_01.mp3",
+     "ini": 21.35,
+     "fin": 25.43
+    },
+    {
+     "texto": "Como todo eso estaba escrito, se podía empaquetar para el equipo.",
+     "archivo": "voz/01_02.mp3",
+     "ini": 25.68,
+     "fin": 29.57
+    }
+   ]
+  },
+  {
+   "id": "piezas",
+   "ini": 30.17,
+   "fin": 51.36,
+   "frases": [
+    {
+     "texto": "Es un repositorio con tres piezas.",
+     "archivo": "voz/02_00.mp3",
+     "ini": 30.17,
+     "fin": 32.64
+    },
+    {
+     "texto": "Un método paso a paso para Claude Code: primero la identidad del cliente, después los números, después la evidencia, y al final cruzar todo.",
+     "archivo": "voz/02_01.mp3",
+     "ini": 32.89,
+     "fin": 41.67
+    },
+    {
+     "texto": "Doscientas sesenta reglas en diez temas, cada una con el caso real que la originó.",
+     "archivo": "voz/02_02.mp3",
+     "ini": 41.92,
+     "fin": 44.2
+    },
+    {
+     "texto": "Y una herramienta que lee la base con el login de cada persona, y en dos segundos arma la ficha completa de una cuenta.",
+     "archivo": "voz/02_03.mp3",
+     "ini": 44.45,
+     "fin": 50.76
+    }
+   ]
+  },
+  {
+   "id": "demo",
+   "ini": 51.36,
+   "fin": 68.22,
+   "frases": [
+    {
+     "texto": "Así se ve una consulta, con un cliente ficticio.",
+     "archivo": "voz/03_00.mp3",
+     "ini": 51.36,
+     "fin": 54.67
+    },
+    {
+     "texto": "La respuesta trae la fecha y la fuente de cada dato, y dice qué no alcanzó a revisar, en vez de afirmar que algo no existe.",
+     "archivo": "voz/03_01.mp3",
+     "ini": 54.92,
+     "fin": 62.02
+    },
+    {
+     "texto": "Si hace falta, el análisis profundo suma la historia completa de tickets y documentos.",
+     "archivo": "voz/03_02.mp3",
+     "ini": 62.27,
+     "fin": 67.62
+    }
+   ]
+  },
+  {
+   "id": "aprende",
+   "ini": 68.22,
+   "fin": 81.07,
+   "frases": [
+    {
+     "texto": "Cuando el asistente se equivoca, el error se vuelve una regla con su caso.",
+     "archivo": "voz/04_00.mp3",
+     "ini": 68.22,
+     "fin": 72.56
+    },
+    {
+     "texto": "Y la regla les llega sola a todos: el repositorio se actualiza en cada pregunta, y quien no usa GitHub lo instala con un solo comando.",
+     "archivo": "voz/04_01.mp3",
+     "ini": 72.81,
+     "fin": 80.47
+    }
+   ]
+  },
+  {
+   "id": "medicion",
+   "ini": 81.07,
+   "fin": 95.21,
+   "frases": [
+    {
+     "texto": "Lo medí sin pedirle nada al equipo: cada comando y cada corrección quedan registrados, sin guardar el texto de las preguntas.",
+     "archivo": "voz/05_00.mp3",
+     "ini": 81.07,
+     "fin": 88.17
+    },
+    {
+     "texto": "En su primera semana respondió trescientas sesenta preguntas, con una mediana de medio minuto por respuesta.",
+     "archivo": "voz/05_01.mp3",
+     "ini": 88.42,
+     "fin": 94.61
+    }
+   ]
+  },
+  {
+   "id": "cierre",
+   "ini": 95.21,
+   "fin": 103.78,
+   "frases": [
+    {
+     "texto": "Hoy lo usa todo el equipo de Customer Success.",
+     "archivo": "voz/06_00.mp3",
+     "ini": 95.21,
+     "fin": 98.09
+    },
+    {
+     "texto": "Lo construí con Claude Code como copiloto. Gracias.",
+     "archivo": "voz/06_01.mp3",
+     "ini": 98.34,
+     "fin": 102.08
+    }
+   ]
+  }
+ ]
+}
