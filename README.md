@@ -8,9 +8,22 @@ CSM Consulta es un asistente para que cualquier persona del equipo de Customer S
 
 ▶ **[Video: cómo funciona por dentro (1:44)](video/csm-consulta-por-dentro.mp4)**
 
+🛠 **[La parte técnica: arquitectura, herramientas y cómo trabajé con agentes de IA](TECNICO.md)**
+
 ![Una consulta, recreada con un cliente ficticio](docs/consulta.png)
 
 ---
+
+## Logros en números
+
+- **Lo usa todo el equipo de Customer Success:** 360 preguntas en la primera semana.
+- **Mediana de 0,5 minutos por respuesta** (percentil 90: 3,4 minutos).
+- **262 reglas en 10 temas aprendidas de errores reales**; eran 196 el día del lanzamiento.
+- **La ficha completa de una cuenta en unos 2 segundos**, con las consultas en paralelo.
+- **Instalación con un solo comando, sin GitHub.** Una regla nueva le llega a todo el equipo en su siguiente pregunta.
+- **0 de 189 tablas legibles sin sesión**, verificado tabla por tabla antes de repartir la llave pública.
+- **Funcionó también como auditor:** una sola pregunta de un CSM destapó una mora falsa que afectaba a 53 cuentas y 229 tickets atribuidos a la cuenta equivocada.
+- **Cuatro diseños medidos con la misma pregunta real** antes de elegir el definitivo, de 3 a 13,5 minutos por respuesta.
 
 ## El problema
 
@@ -109,7 +122,7 @@ Dos lecciones de la medición:
 | Oct 2026 · semana 2 | Borradores de planes de intervención desde la consulta |
 | Oct-nov 2026 | Reglas nuevas desde las correcciones del equipo: 262 al cierre |
 
-Lo construí con **Claude Code como copiloto**. Yo definí el método y las reglas a partir de los errores que fui encontrando, validé cada número contra su fuente y decidí qué salía; Claude Code escribió buena parte del código y documentó cada decisión.
+Lo construí con **Claude Code como copiloto**. Yo definí el método y las reglas a partir de los errores que fui encontrando, validé cada número contra su fuente y decidí qué salía; Claude Code escribió buena parte del código y documentó cada decisión. Cómo está armado el harness (instrucciones, skill, reglas, hooks, permisos y distribución) está en [TECNICO.md](TECNICO.md).
 
 **Stack:** Claude Code (skills y hooks) · Python · Postgres / Supabase con permisos por fila · login con Google · PowerShell · Git · Telegram.
 
@@ -123,6 +136,7 @@ Lo construí con **Claude Code como copiloto**. Yo definí el método y las regl
 
 | Ruta | Qué es |
 |---|---|
+| `TECNICO.md` | La parte técnica: cómo está armado el harness, la herramienta de consulta, los hooks, la distribución y el ciclo de aprendizaje |
 | `video/csm-consulta-por-dentro.mp4` | El video |
 | `video/escenas.html` | Las escenas del video: una página que se dibuja cuadro a cuadro |
 | `video/guion.json`, `video/voz.py` | El guion y la narración (voz sintética multilingüe, edge-tts) |
